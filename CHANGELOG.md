@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The minimap button now works with addons that gather minimap buttons, such as Leatrix Plus ("Combine addon buttons"), HidingBar or ElvUI, which showed "This is a custom button" in place of its tooltip. It now uses the standard LibDBIcon library, and keeps its place on the minimap
+
 ## v1.1.0
 
 - **Minimap button**: left-click shows or hides the ears panel, right-click opens the settings, drag it around the

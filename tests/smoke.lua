@@ -40,7 +40,10 @@ function methods.GetWidth(self) return self.w end
 function methods.GetHeight(self) return self.h end
 function methods.GetCenter() return 100, 100 end
 function methods.GetEffectiveScale() return 1 end
-function methods.CreateTexture() return NewWidget("Texture") end
+function methods.CreateTexture(self) local t = NewWidget("Texture"); t.parent = self; return t end
+function methods.CreateAnimationGroup() return NewWidget("AnimationGroup") end  -- LibDBIcon
+function methods.CreateAnimation() return NewWidget("Animation") end
+function methods.GetParent(self) return self.parent end
 function methods.CreateFontString() return NewWidget("FontString") end
 function methods.CreateMaskTexture() return NewWidget("MaskTexture") end
 function methods.RegisterEvent(self, e) self.events = self.events or {}; self.events[e] = true end
@@ -78,14 +81,17 @@ local said = {}
 function print(msg) table.insert(said, msg) end
 setmetatable(_G, { __index = function(_, k)
     -- (saved variables start out nil, as in the game)
-    if type(k) == "string" and k:match("^%u") and not k:match("DB$") then return function() end end
+    if type(k) == "string" and k:match("^%u") and not k:match("DB$") and k ~= "LibStub" and k ~= "AddonCompartmentFrame" then return function() end end
 end })
 
 ---- Load in TOC order, log in
 
 local ns = {}
+-- the vendored libraries (Libs/) expect these WoW string/table globals
+strmatch = string.match
+if not rawget(_G, "wipe") then wipe = function(t) for k in pairs(t) do t[k] = nil end return t end end
 for line in io.lines("NightclawEars.toc") do
-    if line:match("%.lua$") then assert(loadfile(line))("NightclawEars", ns) end
+    if line:match("%.lua$") then assert(loadfile((line:gsub("\\", "/"))))("NightclawEars", ns) end
 end
 local function Fire(event, ...)
     for _, f in ipairs(frames) do
